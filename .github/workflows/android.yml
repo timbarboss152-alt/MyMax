@@ -1,13 +1,17 @@
-
 name: Build BarboMax APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -22,7 +26,7 @@ jobs:
           repository: junioraww/rumax
           path: rumax
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -33,24 +37,33 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses
+
+      - name: Install Android SDK packages
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
+          sdkmanager "ndk;27.2.12479018"
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android
 
-      - name: Build APK
+      - name: Install dependencies
         working-directory: maxplus
-        env:
-          NDK_HOME: ${{ runner.tool_cache }}/Android/Sdk/ndk/27.2.12479018
+        run: npm install
+
+      - name: Build BarboMax APK
+        working-directory: maxplus
         run: |
-          npm install
+          export NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export ANDROID_NDK_HOME="$NDK_HOME"
           npm run tauri android build -- --apk
 
       - name: Upload APK
@@ -59,3 +72,4 @@ jobs:
           name: BarboMax-APK
           path: maxplus/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+          
