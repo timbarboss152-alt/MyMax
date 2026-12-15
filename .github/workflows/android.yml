@@ -1,3 +1,4 @@
+
 name: Build BarboMax APK
 
 on:
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build BarboMax
     runs-on: ubuntu-latest
 
     steps:
@@ -25,6 +26,16 @@ jobs:
         with:
           repository: junioraww/rumax
           path: rumax
+
+      - name: Extract project archives
+        working-directory: maxplus
+        run: |
+          for archive in src.zip src-tauri.zip static.zip tests.zip tools.zip fastlane.zip; do
+            if [ -f "$archive" ]; then
+              echo "Extracting $archive"
+              unzip -oq "$archive" -d .
+            fi
+          done
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -41,7 +52,7 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Accept Android licenses
-        run: yes | sdkmanager --licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Install Android SDK packages
         run: |
@@ -55,15 +66,25 @@ jobs:
         with:
           targets: aarch64-linux-android
 
+      - name: Check project files
+        working-directory: maxplus
+        run: |
+          test -f package.json
+          test -f src-tauri/Cargo.toml
+          test -d src
+          test -d static
+          test -d ../rumax
+
       - name: Install dependencies
         working-directory: maxplus
         run: npm install
 
-      - name: Build BarboMax APK
+      - name: Build Android APK
         working-directory: maxplus
+        env:
+          NDK_HOME: ${{ runner.tool_cache }}/Android/Sdk/ndk/27.2.12479018
         run: |
-          export NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
-          export ANDROID_NDK_HOME="$NDK_HOME"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           npm run tauri android build -- --apk
 
       - name: Upload APK
@@ -72,4 +93,5 @@ jobs:
           name: BarboMax-APK
           path: maxplus/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+          retention-days: 7
           
