@@ -1,0 +1,43 @@
+{
+  "name": "maxplus",
+  "version": "0.2.0-beta.3",
+  "description": "BarboMax — MAX client with BARBODOX visual identity",
+  "type": "module",
+  "scripts": {
+    "prepare": "python3 tools/generate_decoy_icons.py && svelte-kit sync",
+    "start": "rm -rf node_modules/.vite && tauri dev",
+    "dev": "python3 tools/generate_decoy_icons.py && vite dev",
+    "build:decoys": "python3 tools/generate_decoy_icons.py",
+    "build": "python3 tools/generate_decoy_icons.py && vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "test": "python3 tools/generate_decoy_icons.py && playwright test",
+    "tauri": "tauri"
+  },
+  "license": "GPL-3.0",
+  "dependencies": {
+    "@choochmeque/tauri-plugin-biometry-api": "0.3.0-rc.3",
+    "@tauri-apps/api": "^2.12.0",
+    "@tauri-apps/plugin-dialog": "^2.8.0",
+    "@tauri-apps/plugin-notification": "^2.8.1",
+    "@tauri-apps/plugin-opener": "^2.7.0",
+    "@tauri-apps/plugin-os": "^2.4.0",
+    "jsqr": "^1.4.0",
+    "lottie-web": "^5.13.0",
+    "mp4-muxer": "^5.2.2",
+    "omggif": "^1.0.10",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@sveltejs/adapter-static": "^3.0.10",
+    "@sveltejs/kit": "^2.64.0",
+    "@sveltejs/vite-plugin-svelte": "^5.1.1",
+    "@tauri-apps/cli": "^2.12.0",
+    "svelte": "5.57.3",
+    "svelte-check": "^4.6.0",
+    "typescript": "~5.6.3",
+    "vite": "^6.4.3"
+  }
+}

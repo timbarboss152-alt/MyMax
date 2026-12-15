@@ -1,0 +1,13 @@
+BarboMax: автоматическая сборка APK
+
+В проект добавлен GitHub Actions workflow:
+.github/workflows/android-apk.yml
+
+После загрузки всего содержимого проекта в репозиторий GitHub и включения Actions сборка запускается автоматически при push в main/master. Её также можно запустить вручную: вкладка Actions -> Build BarboMax APK -> Run workflow.
+
+Готовый APK появится внизу страницы успешного запуска в разделе Artifacts как BarboMax-APK-arm64.
+
+Важно:
+- Workflow клонирует обязательную зависимость junioraww/rumax рядом с проектом, как требует Cargo.toml.
+- Сборка рассчитана на ARM64 Android-устройства.
+- Это автоматизация сборки, а не уже собранный APK. Успешность нужно подтвердить первым запуском GitHub Actions.
