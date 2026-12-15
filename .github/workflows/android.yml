@@ -1,0 +1,61 @@
+
+name: Build BarboMax APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download BarboMax
+        uses: actions/checkout@v4
+        with:
+          path: maxplus
+
+      - name: Download rumax
+        uses: actions/checkout@v4
+        with:
+          repository: junioraww/rumax
+          path: rumax
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Build APK
+        working-directory: maxplus
+        env:
+          NDK_HOME: ${{ runner.tool_cache }}/Android/Sdk/ndk/27.2.12479018
+        run: |
+          npm install
+          npm run tauri android build -- --apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BarboMax-APK
+          path: maxplus/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
